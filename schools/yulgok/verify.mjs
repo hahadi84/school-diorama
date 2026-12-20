@@ -41,7 +41,7 @@ for(const [x,z] of [[-13,14],[-10.95,5],[-7.8,-9.62],[-7.8,-11.37],[-7.8,-11.38]
 // Probe the actual window frames, handrail, underside of the red face
 // and the slabs. Five parallel paths must stay open from plaza to play area.
 const solidParts=scene.children.filter(o=>o.isInstancedMesh&&(o.geometry instanceof T.BoxGeometry||[cylinder,oct].includes(o.geometry)))
-// Sample the deck, pillar faces and rail in 3D on both sides of the joint.
+// Sample the deck and rail in 3D on both sides of the joint.
 assert.equal(plaza.east,terrace.east)
 assert.equal(plaza.south,terrace.north)
 function faceAt(z,y,x){
@@ -53,13 +53,18 @@ for(const z of [-30,-24.8,-13.5,terrace.north-.03,terrace.north+.03,-7.6,-2,6,14
  faceAt(z,3.99,fascia)
  faceAt(z,UPPER+1.065,terrace.east-.15+.0345)
 }
-for(let i=0;i<5;i++)faceAt(-12.11-5.26*i,2,fascia)
+// Each former front post must have a clear opening to its recessed support.
+for(let i=0;i<5;i++){
+ const z=-12.11-5.26*i
+ faceAt(z,2,plaza.east-5.1+.57/2)
+ checkHeight(plaza.east-.5,z,.058,2.9) // exposed white stripe below the beam
+}
 for(const x of [-5.07,-4,-2.05,.82]){
  for(const z of [-15.12,-12.935,-12.925,-12.14,-11.41,-11.38,-11.37,-10.8]){
   checkHeight(x,z,.02+.06*Math.max(0,Math.min(1,(z+12.93)/(terrace.north+12.93))),5.5)
  }
 }
-console.log('OK • 앞마당부터 옹벽까지 동일한 전면, 일자 난간, 주차장 기둥 5개와 차도 연결')
+console.log('OK • 앞마당부터 옹벽까지 동일한 전면, 일자 난간, 주차장 입구 개방과 안쪽 기둥 5개, 주차선 및 차도 연결')
 const span=walk.east-walk.west,mid=(walk.east+walk.west)/2
 assert.ok(span>=3.5-1e-8)
 for(let j=0;j<5;j++){
@@ -246,13 +251,20 @@ assert.equal(traffic.count,2*(through.length+roadTrips.length))
 console.log('OK • 학생과 원대로 차량의 재생 및 정지, 모형 시간은 고정')
 for(const [width,height] of [[1280,720],[375,812]]){
  globalThis.innerWidth=width;globalThis.innerHeight=height;resizeCamera()
- for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','lanePlan','downhill','court','gateEye','line','plaza','all']){
+ for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','parkingEntrance','lanePlan','downhill','court','gateEye','line','plaza','all']){
   fly(stop,0);stepCamera(performance.now(),.03)
   assert.equal(skyline.visible,stop!=='gradeView')
   if(stop==='gradeView'){
    const at=z=>new T.Vector3(76,wonRise(z),z).project(cam)
    const a=at(56),b=at(-47)
    assert.ok(a.x<0&&b.x>0&&a.y>b.y&&a.x>-.9&&b.x<.9)
+  }
+  if(stop==='parkingEntrance'){
+   assert.ok(html.includes('#parking-entrance'))
+   for(const z of [plaza.north,plaza.south]){
+    const point=new T.Vector3(fascia,1.5,z).project(cam)
+    assert.ok(Math.abs(point.x)<.99 && Math.abs(point.y)<.5,'Parking entrance cropped at '+width)
+   }
   }
   if(stop==='lanePlan'){
    for(const [x,z] of [[travel.west,52],[laneEdge(52),52],[lot.west,lot.north],[lot.east,lot.south],[lot.east,lot.north]]){

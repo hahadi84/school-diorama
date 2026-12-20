@@ -27,6 +27,7 @@ async function start(){
  const life=activity(),light=weather(renderer,leaves,turf)
  ui(save);window.addEventListener('resize',size)
  const initialView=()=>({
+  '#parking-entrance':'parkingEntrance',
   '#terrain':'gradeView','#fence':'fenceView','#verge':'vergeView','#back-wall':'backWallView',
   '#back-street':'backStreet','#houses':'houses','#field-side':'backInside'
  })[location.hash]||'wide'

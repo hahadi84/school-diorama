@@ -4,16 +4,16 @@
 
 ## [율곡초의 사계 열기 ↗](https://hahadi84.github.io/school-diorama/yulgok/)
 
-**강원특별자치도 강릉시 교동 · 500 m × 500 m · 율곡초 12판**
+**강원특별자치도 강릉시 교동 · 500 m × 500 m · 율곡초 13판**
 
 봄 아침 8시 30분에 학생과 차량이 움직이기 시작합니다. 화면을 끌어 회전하고 휠이나 두 손가락으로 확대하세요. ‘학교 산책’에서 눈높이로 교정을 둘러보고 ‘하교’에서 반대 방향의 움직임을 볼 수 있습니다.
 
 |둘러볼 곳|바로 가기|
 |---|---|
-|교정과 원대로|[전경](https://hahadi84.github.io/school-diorama/yulgok/) · [지형 단면](https://hahadi84.github.io/school-diorama/yulgok/#terrain) · [정문 옹벽](https://hahadi84.github.io/school-diorama/yulgok/#fence)|
+|교정과 원대로|[전경](https://hahadi84.github.io/school-diorama/yulgok/) · [주차장 입구](https://hahadi84.github.io/school-diorama/yulgok/#parking-entrance) · [지형 단면](https://hahadi84.github.io/school-diorama/yulgok/#terrain) · [정문 옹벽](https://hahadi84.github.io/school-diorama/yulgok/#fence)|
 |운동장과 후문|[후문 보도](https://hahadi84.github.io/school-diorama/yulgok/#back-wall) · [운동장 안쪽](https://hahadi84.github.io/school-diorama/yulgok/#field-side) · [주택가](https://hahadi84.github.io/school-diorama/yulgok/#houses)|
 
-[오프라인 HTML 받기](https://github.com/hahadi84/school-diorama/releases/latest/download/Yulgok-v12.html) · [작품 설명과 조작법](schools/yulgok/README.md) · [지형 자료와 추정 근거](schools/yulgok/terrain.md)
+[오프라인 HTML 받기](https://github.com/hahadi84/school-diorama/releases/latest/download/Yulgok-v13.html) · [작품 설명과 조작법](schools/yulgok/README.md) · [지형 자료와 추정 근거](schools/yulgok/terrain.md)
 
 WebGL 2 브라우저에서 실행되는 비공식 작품입니다. 공개 지도와 거리뷰에서 관찰한 비율을 바탕으로 형상을 새로 만들었습니다. 일부 가려진 구조와 높이는 추정했습니다. 인물과 차량, 이동 경로와 일과는 가상으로 연출했습니다.
 

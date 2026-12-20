@@ -178,7 +178,6 @@ export function school(m){
   m.box(east-5.1,0,line,.57,3.6,.61,trim)
   m.box(bayX,3.05,line,bayDepth,.56,.61,trim)
   m.box(bayX,.042,line,bayDepth-.7,.016,.08,white,0,plain)
-  m.box(fascia-.34,0,line,.68,3,.69,trim)
  }
  m.box(bayX,0,south-.19,bayDepth,3.61,.38,0xcfc9b9)
  m.box(x,3.59,z,w,.46,d,0xf2d197)
