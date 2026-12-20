@@ -1,0 +1,12 @@
+node_modules/
+schools/*/dist/
+.diorama-check-*/
+.openai/
+.sites-runtime/
+.env
+.env.*
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

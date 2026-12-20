@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffdf6">
+<title>율곡초의 사계 · 강릉 | 500 × 500 m 3D 디오라마</title>
+<meta name="description" content="강릉 율곡초등학교의 교정과 원대로를 사계절의 햇살 속에서 둘러보는 입체 모형입니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%2335614a' width='64' height='64' rx='16'/%3E%3Cpath fill='%23ffdf84' d='M32 5Q43 10 42 23Q58 16 60 31Q59 42 44 42Q49 56 35 59Q25 59 22 44Q6 48 4 33Q4 19 22 23Q20 9 32 5Z'/%3E%3C/svg%3E">
+<style>/* STYLE */</style>
+</head>
+<body>
+<main id="app">
+<canvas id="world" tabindex="0" aria-label="율곡초등학교와 교동의 3D 디오라마. 드래그로 회전하고 휠로 확대하세요. 화살표 키로 방향을 바꿀 수 있습니다."></canvas>
+<div id="labels" hidden></div>
+<header id="brand">
+ <div class="surface wordmark"><h1>율곡초</h1><div><b><span>YULGOK · </span>GANGNEUNG</b><small>500 m × 500 m</small></div></div>
+ <div class="tools">
+ <button class="surface" id="tour" title="학교 산책" aria-label="학교 산책" aria-haspopup="dialog"><i data-icon="school"></i>학교 산책<i data-icon="next"></i></button>
+ <button class="surface" id="day" title="학교 일과" aria-haspopup="dialog"><i data-icon="time"></i>학교 일과<span id="period"></span><i data-icon="next"></i></button>
+ </div>
+</header>
+<div id="sky">
+ <div class="surface seasons" role="group" aria-label="계절">
+  <button data-season="0" aria-pressed="true">봄</button><button data-season="1" aria-pressed="false">여름</button><button data-season="2" aria-pressed="false">가을</button><button data-season="3" aria-pressed="false">겨울</button>
+ </div>
+ <div id="clock" class="surface">
+  <button id="timelapse" class="dark" title="타임랩스 재생 (T)" aria-label="타임랩스 재생" aria-pressed="false"><i data-icon="play"></i></button>
+  <output id="time" for="hours">08:30</output>
+  <div id="line"><input id="hours" type="range" min="0" max="1439" step="1" value="510" aria-label="강릉 시각"><div aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+  <button id="speed" title="하루 재생 시간 변경"><span>하루</span><b>2분</b></button>
+ </div>
+ <button id="about" class="surface circle" aria-label="작품 정보와 조작법" title="작품 정보와 조작법" aria-haspopup="dialog"><i data-icon="info"></i></button>
+</div>
+<div id="nav">
+ <button class="surface circle" id="north" aria-label="북쪽 정렬" title="북쪽 정렬"><svg id="needle" width="29" height="29" viewBox="0 0 30 30"><path d="M15 1 21 15 15 14 9 15Z" fill="#c95247"/><path d="M9 15 15 14 21 15 15 29Z" fill="#395159"/><path d="M15 1V29L21 15Z" fill="#1a2831" opacity=".14"/></svg></button>
+ <div class="surface zoom"><button aria-label="확대" title="확대 (+)" id="plus"><i data-icon="plus"></i></button><button aria-label="축소" title="축소 (−)" id="minus"><i data-icon="minus"></i></button></div>
+</div>
+<div class="bl">
+ <div class="scale surface"><span id="ruler">5 m</span><div></div></div>
+ <div class="surface traffic"><button id="move" aria-pressed="true" aria-label="차량과 사람 일시 정지" title="차량과 사람 일시 정지 (Space)"><i data-icon="pause"></i></button><button id="rate" title="이동 속도 변경">1×</button></div>
+</div>
+<div class="surface" id="commute" role="group" aria-label="등하교 장면" hidden>
+ <button data-trip="등교">등교</button><button data-trip="하교">하교</button>
+ <span aria-hidden="true"></span>
+ <button data-shot="crosswalk">횡단보도</button>
+ <button data-shot="frontTraffic">정문 차량</button>
+ <button data-shot="backTraffic">후문 차량</button>
+</div>
+<nav class="surface" id="views" aria-label="주요 지점">
+ <button data-view="wide" aria-pressed="true">전경</button><button data-view="school">본관</button><button data-view="courtLevel">앞마당</button><button data-view="pitch">운동장</button><button data-view="gym">체육관</button><button data-view="play">놀이터</button><button data-view="gate">정문</button><button data-view="rear">후문</button><button data-view="bridge">육교</button><button data-view="walk">산책</button><button data-view="drone">드론</button><button data-view="top">위에서</button>
+</nav>
+<div class="br"><button class="surface" id="map" title="도로와 장소 이름" aria-pressed="false"><i data-icon="map"></i><span>도로</span></button><button class="surface circle" id="save" aria-label="현재 장면 저장" title="현재 장면 저장"><i data-icon="camera"></i></button></div>
+<div role="status" id="notice" hidden></div>
+<div id="mode" hidden><span></span><button id="stopRoute" aria-label="자동 산책 종료"><i data-icon="x"></i></button></div>
+<dialog id="sheet" aria-labelledby="heading">
+ <div class="head"><div><b>YULGOK · GANGNEUNG</b><h2 id="heading">율곡초의 사계</h2></div><button id="dismiss" aria-label="닫기"><i data-icon="x"></i></button></div>
+ <div id="body"></div>
+</dialog>
+<div id="loader"><div><h2>율곡초</h2><p>교정에 아침 햇살이 비치고 있어요</p><progress value=".04" max="1"></progress></div></div>
+<noscript>3D 교정을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</main>
+<script>/* JS */</script>
+</body></html>

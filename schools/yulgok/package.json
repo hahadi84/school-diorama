@@ -1,0 +1,15 @@
+{
+  "name": "yulgok-seasons",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node verify.mjs"
+  },
+  "dependencies": {
+    "three": "0.176.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

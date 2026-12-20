@@ -1,0 +1,6 @@
+# The offline build is verified byte for byte, including line endings.
+* text=auto eol=lf
+schools/yulgok/** -text !eol
+docs/yulgok/index.html -text !eol
+skills/** -text !eol
+Gemini/** -text !eol

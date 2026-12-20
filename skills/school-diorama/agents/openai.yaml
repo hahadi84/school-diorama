@@ -1,0 +1,4 @@
+interface:
+  display_name: "학교 3D 디오라마"
+  short_description: "네이버 지도 링크로 위성지도와 거리뷰를 조사하고 학교의 사계절을 구현합니다"
+  default_prompt: "$school-diorama 네이버 지도 링크의 학교를 위성지도와 거리뷰로 직접 조사해 율곡초 형식으로 만들고, 확인하기 어려운 핵심 사항만 물어봐 줘."
