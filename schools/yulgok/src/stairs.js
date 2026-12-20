@@ -1,5 +1,5 @@
 import {T,pi,tau,sin,cos,texture,rand,plain,pave,snowy,steel} from './model.js'
-import {terrace,steps,wells,turn,straight,wallSegments,wallEnd,UPPER,bank,bankHeight,gradedRuns,grade,rearWalk,rampWest,walk,redFace,plaza,fascia,laneHeight,backWall} from './levels.js'
+import {terrace,steps,wells,turn,straight,wallSegments,wallEnd,UPPER,bank,bankHeight,gradedRuns,grade,rearWalk,rampWest,walk,redFace,plaza,fascia,laneHeight,backWall,parkingStair,parkingWell} from './levels.js'
 
 // The relief and miniature ceramic drawings are generated locally. The photo
 // supplies the colour and scale of these details, never the texture itself.
@@ -67,30 +67,55 @@ function rail(m,x,z,X,Z){
  }
  for(let y of [.13,1.065])m.bar(x,UPPER+y,z,X,UPPER+y,Z,y>1?.069:.042,steel)
 }
-// A local flight climbs along -Z. Rotating the second flight by a quarter turn
-// lets it climb directly away from the driveway, along -X.
+// The covered stair shares the tread geometry, but starts on the garage floor.
 function ascend(m,s,rotation){
- const {tread,landing,count}=steps,foot=laneHeight(s.z),dh=(UPPER-foot)/count
+ const inside=s===parkingStair
+ const {tread,landing,count}=inside?s:steps,foot=inside?s.foot:laneHeight(s.z),dh=(UPPER-foot)/count
  const half=count/2,len=tread*half,w=s.width
  m.local(s.x,0,s.z,rotation,()=>{
   for(let k=0;k<2;k++){
    const start=k*(len+landing),base=foot+k*half*dh
    for(let i=0;i<half;i++){
     const z=-start-i*tread,top=base+dh*(i+1)
-    m.box(0,foot-.06,z-tread/2,w,top-foot+.016,tread,0x9f9e96)
-    m.box(0,top-.044,z-tread/2,w,.044,tread+.012,cap)
+    m.box(0,foot-.06,z-tread/2,w,top-foot+.016,tread,inside?0x8c8279:0x9f9e96)
+    m.box(0,top-.044,z-tread/2,w,.044,tread+.012,inside?0xc6b8aa:cap)
     m.box(0,top+.001,z-.044,w-.025,.004,.025,0x948875,0,plain)
    }
    for(let d of [-1,1]){
     const x=d*(w/2-.107)
-    for(let i=0;i<=half;i+=3)m.cyl(x,base+dh*i-.01,-start-i*tread,.03,.96,steel)
-    for(let y of [.65,.95])m.bar(x,base+y,-start,x,base+dh*half+y,-start-len,.062,steel)
-    if(!k)for(let y of [.65,.95])m.bar(x,base+half*dh+y,-len,x,base+half*dh+y,-len-landing,.062,steel)
+    const wall=inside&&d<0
+    for(let i=0;i<=half;i++){
+     if(i%3&&i!==half)continue
+     const y=base+dh*i,z=-start-i*tread
+     if(wall&&y+.95<UPPER)m.bar(-w/2,y+.93,z,x,y+.93,z,.039,steel)
+     else m.cyl(x,y-.01,z,.03,.96,steel)
+    }
+    for(let y of wall?[.95]:[.65,.95]){
+     m.bar(x,base+y,-start,x,base+dh*half+y,-start-len,.062,steel)
+     if(!k)m.bar(x,base+half*dh+y,-len,x,base+half*dh+y,-len-landing,.062,steel)
+    }
    }
   }
-  m.box(0,foot-.035,-len-landing/2,w,half*dh+.035,landing,0xd7d2c5)
+  if(inside){
+   m.box(0,foot-.035,-len-landing/2,w,half*dh-.009,landing,0x8c8279)
+   m.box(0,foot+half*dh-.044,-len-landing/2,w,.044,landing,0xc6b8aa)
+  }else m.box(0,foot-.035,-len-landing/2,w,half*dh+.035,landing,0xd7d2c5)
   for(let y of [0,1])for(let j=0;j<3;j++)m.box(0,(y?UPPER:foot)+.004,y?-2*len-landing-.11-j*.094:.11+j*.094,w-.36,.008,.065,0xe3b839,0,plain)
  })
+}
+export function parkingFlight(m){
+ const {x0,x1,z0,z1}=parkingWell
+ const {z}=parkingStair
+ // Peach stair wall, with a handrail fixed on the inside face.
+ m.box(x0-.085,0,(z+z0)/2,.17,UPPER-.12,z-z0,0xf0b896)
+ m.box(x0-.085,0,z+.009,.17,.19,.023,0x947e70)
+ ascend(m,parkingStair,0)
+ // Keep the north end open for the turn onto the upper courtyard.
+ for(const [x,X] of [[x0-.075,x0+.107],[x1+.075,x1-.107]]){
+  rail(m,x,z0,x,z1+.075)
+  m.bar(X,UPPER+.95,z0,x,UPPER+.95,z0,.062,steel)
+ }
+ rail(m,x0-.075,z1+.075,x1+.075,z1+.075)
 }
 function plantedBank(m){
  // Past the end of the assembly stand the exposed wall gives way to a sloped bed.

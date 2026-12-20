@@ -11,6 +11,18 @@ export const cafeteria={
  x:plaza.east-plaza.bayDepth, z:(plaza.north+plaza.south)/2,
  width:3.24, recess:.38, walk:1.65
 }
+// From the drive the three covered spaces are on the left. The right
+// side is a pedestrian approach, with its own flight up to the flag plaza.
+export const coveredBays={edge:-12.11,pitch:2.63,count:3,x:plaza.east-2.86}
+export const parkingStair={
+ x:plaza.east-2.36,z:-25.05,width:2.36,foot:.031,
+ count:22,tread:.275,landing:.98
+}
+const ps=parkingStair
+export const parkingWell={
+ x0:ps.x-ps.width/2,x1:ps.x+ps.width/2,
+ z0:ps.z-ps.count*ps.tread-ps.landing,z1:ps.z-5*ps.tread
+}
 export const fascia=terrace.east+.027
 
 // Scale from the supplied aerial: five central bays span about 145 px,

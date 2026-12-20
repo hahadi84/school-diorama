@@ -1,5 +1,5 @@
 import {T,skyline,v,tau,pi,rad,cos,sin,clamp,hypot,mix,abs,max,min} from './model.js'
-import {UPPER,GATE,wonRise,gateRise,laneHeight,laneEdge,laneCenter,lot,straight} from './levels.js'
+import {UPPER,GATE,wonRise,gateRise,laneHeight,laneEdge,laneCenter,lot,straight,parkingStair} from './levels.js'
 export const $=id=>document.getElementById(id)
 export const north=9.7,cam=new T.PerspectiveCamera(10,1,.2,2000)
 // x, y, z, bearing, elevation, design width, design height, optional viewing angle
@@ -27,6 +27,7 @@ const scenes={
  straightSteps:[-8.55,2.04,straight.z,90,55,22,21.4,24],
  play:[-19,UPPER+2.2,15,28,31,36,26,29],
  parkingEntrance:[-7,1.48,-22.755,90,2.8,28,10,37],
+ parkingStairs:[-4.16,1.61,parkingStair.z+4.99,46,-2.1,0,0,88],
  parking:[8.8,1.35,-21.5,9.7,82,56,39,14],
  lanePlan:[2.4,1.84,9,90,89.98,102,58,10],
  rear:[laneCenter(52)-.77,GATE+2.96-30*sin(9.1*rad),60.02-30*cos(9.1*rad),0,9.1,66,42,70],
@@ -60,6 +61,13 @@ const short=(a,b)=>a+(((b-a)%360+540)%360)-180
 function pose(key){
  const [x,y,z,theta,pitch,w,h,fov=10]=scenes[key]
  const tall=innerHeight>innerWidth*1.16
+ if(key==='parkingStairs'){
+  // Stand inside the traffic lane's western edge. In portrait, look
+  // along the flight so the first step and the upper landing fit together.
+  const R=8.55,bearing=tall?32:theta,lens=clamp(2/rad*Math.atan(Math.tan(fov*rad/2)/aspect),45,86)
+  return {x:x-R*sin(bearing*rad)*cos(pitch*rad),y:y-R*sin(pitch*rad),z:z-R*cos(bearing*rad)*cos(pitch*rad),
+    theta:bearing,pitch,span:2*R*Math.tan(lens*rad*.5),fov:lens}
+ }
  if(key==='fenceView'||key==='vergeView'||key==='backWallView'||key==='backStreet'||key==='backInside'){
   const R=key==='fenceView'?9:17
   const lens=clamp(2/rad*Math.atan(Math.tan(fov*rad/2)*1.64/aspect),42,83)

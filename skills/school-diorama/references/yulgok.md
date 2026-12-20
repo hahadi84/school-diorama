@@ -1,4 +1,4 @@
-# 율곡초의 사계 · 14판 기준표
+# 율곡초의 사계 · 15판 기준표
 
 강원특별자치도 강릉시 원대로 129, 율곡초등학교와 교동 일대 500 × 500m. [공개 작품](https://yulgok-seasons.hahadi84.chatgpt.site/)은 계속 바뀔 수 있다. 이 기준표의 출발점은 12판 소스 `c63c5a6909f6da786ced6b454a0c51c1c395166c`다. 이 커밋은 12판 식별용이며 압축본에는 Git 이력을 넣지 않는다.
 
@@ -16,11 +16,12 @@
 
 아래 숫자는 기존 코드를 일관되게 수정하기 위한 값이다. 실제 측량에는 사용할 수 없다. 특별히 표시하지 않은 단위는 m다. `X`는 원대로 쪽이 양수, `Y`는 위쪽이 양수, `Z`는 후문길 쪽이 양수다. 학교 축과 지도 북쪽 사이에는 약 9.7° 차이가 있다. 차도에서 옹벽을 보면 시선은 −X, 오른쪽은 −Z다.
 
-|대상|14판 설정과 확인 방법|
+|대상|15판 설정과 확인 방법|
 |---|---|
 |수직 기준|모형 Y=0을 해발 약 27m로 설정했다. 잔디 기층 윗면은 +0.055, 잔디 그림은 +0.060이다. 주차장 기본 포장은 +0.020이다.|
 |윗마당|`UPPER=4.17`, 두 빨간 벽 상단 `RED_TOP=19.97`. 외벽의 층수를 바꿔 바닥 단차를 보정하지 않는다.|
-|본관 앞|광장과 옹벽 공통 경계는 X=−5.20, 마감면은 X=−5.173이다. 주차장 입구와 안쪽 모두 기둥이 없다. 주차한 차 뒤편 중앙에 급식소 출입문이 있다. 주차선과 차량, 상부 보와 난간을 유지한다. 출입문 모양과 표지 색은 추정이다.|
+|본관 앞|광장과 옹벽 공통 경계는 X=−5.20, 마감면은 X=−5.173이다. 주차장 입구와 안쪽에 기둥이 없다. 노란 외벽과 학교 간판을 유지한다. 내부 사진은 계단의 방향과 출입구 배치에 참고한다. 정면에서 왼쪽에 주차한 차 세 대, 뒤편 중앙에 급식소 문, 오른쪽 녹색 차양 옆에 내부 계단이 있다. 출입문 모양과 표지 색은 추정이다.|
+|주차장 안쪽 계단|옹벽 두 계단과 별개로 오른쪽(−Z)으로 올라간다. parkingStair와 parkingWell이 본관 깃대 앞마당으로 이어진다. 폭 2.36, 22단, 중간참 0.98과 윗단 연결 방식은 추정이다. 보, 바닥과 줄눈은 계단 위 개구부를 가로지르지 않는다.|
 |주차장·교내 차도|주차장 가로폭 26.4. 위성사진에서 주차 5칸을 12.5로 가정해 306÷145×12.5로 추정했다. 차도는 주차장 쪽 6.5에서 후문 쪽 5.4로 좁아진다. 서쪽 경계를 유지한다.|
 |본관 계단|진입 후 −Z 방향. 계단 폭 2.24, 아래 Y=0.08. 보도 X=−11.4~−7.9에 최소 3.5의 유효 폭을 확보한다. 창틀과 난간을 포함해 확인한다.|
 |놀이터 계단|−X 방향. 중심 Z=19.50, 폭 5.20, 아래 Y=0.94. 양쪽과 중앙에서 계단 위아래가 연결돼야 한다. 두 계단 모두 24단, 디딤판 깊이 0.30, 중간참 1.16이다.|
@@ -53,6 +54,6 @@
 
 ## 직접 비교할 시점
 
-[전체](https://yulgok-seasons.hahadi84.chatgpt.site/) · [주차장 입구](https://yulgok-seasons.hahadi84.chatgpt.site/#parking-entrance) · [지형](https://yulgok-seasons.hahadi84.chatgpt.site/#terrain) · [정문 옹벽](https://yulgok-seasons.hahadi84.chatgpt.site/#fence) · [원대로 녹지](https://yulgok-seasons.hahadi84.chatgpt.site/#verge) · [후문길](https://yulgok-seasons.hahadi84.chatgpt.site/#back-wall) · [운동장 안쪽](https://yulgok-seasons.hahadi84.chatgpt.site/#field-side) · [후문에서 원대로](https://yulgok-seasons.hahadi84.chatgpt.site/#back-street) · [주택가](https://yulgok-seasons.hahadi84.chatgpt.site/#houses)
+[전체](https://yulgok-seasons.hahadi84.chatgpt.site/) · [주차장 입구](https://yulgok-seasons.hahadi84.chatgpt.site/#parking-entrance) · [주차장 안쪽 계단](https://yulgok-seasons.hahadi84.chatgpt.site/#parking-stairs) · [지형](https://yulgok-seasons.hahadi84.chatgpt.site/#terrain) · [정문 옹벽](https://yulgok-seasons.hahadi84.chatgpt.site/#fence) · [원대로 녹지](https://yulgok-seasons.hahadi84.chatgpt.site/#verge) · [후문길](https://yulgok-seasons.hahadi84.chatgpt.site/#back-wall) · [운동장 안쪽](https://yulgok-seasons.hahadi84.chatgpt.site/#field-side) · [후문에서 원대로](https://yulgok-seasons.hahadi84.chatgpt.site/#back-street) · [주택가](https://yulgok-seasons.hahadi84.chatgpt.site/#houses)
 
 수정본을 비교할 때는 로컬 실행 주소 끝에 같은 해시를 붙인다. 위쪽 ‘학교 산책’ 메뉴의 ‘주차장에서 후문까지’, ‘본관 쪽 계단과 보도’, ‘놀이터 쪽 계단’은 메뉴로 직접 연다. 해당 장면에 없는 주소를 만들어 안내하지 않는다.

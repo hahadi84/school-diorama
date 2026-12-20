@@ -1,5 +1,5 @@
 import {T,Model,scene,pi,tau,sin,cos,abs,min,max,hypot,clamp,mix,pick,tint,random,r,v,cube,solid,sphere,lights,steel,trim,white,black,plain,caption,fenceMat} from './model.js'
-import {UPPER,wonRise,gateRise,laneHeight,walk,plaza,lot,laneEdge,parallelBays,shopFloor,roadRise,curbParking,shuttle} from './levels.js'
+import {UPPER,wonRise,gateRise,laneHeight,walk,coveredBays,lot,laneEdge,parallelBays,shopFloor,roadRise,curbParking,shuttle} from './levels.js'
 import {state,period} from './weather.js'
 import {walks,through,roadTrips,phaseAt,smooth,mod,loop} from './commute.js'
 import {showSignals} from './town.js'
@@ -207,7 +207,10 @@ export function activity(){
   const heading=parallel?pi/2:k%2?0:pi
   parking.local(x+w*(k+.5),parallel?.029:.045,z,heading,()=>car(parking,parallel?0xf1f1e9:pick(paints)))
  }
- for(let k=0;k<3;k++)parking.local(plaza.east-2.86,.04,-25.26+k*5.26,pi/2,()=>car(parking,pick(paints)))
+ for(let k=coveredBays.count-1;k>=0;k--){
+  const {x,edge,pitch}=coveredBays
+  parking.local(x,.04,edge-(k+.5)*pitch,pi/2,()=>car(parking,pick(paints)))
+ }
  for(let [x,z,w] of [[137,35,73],[130,92,59],[135,-63,69],[132,-144,63]]){
   for(let i=0;i<w/2.64-1;i++)for(let k of [-1,1])if(random()<.59)parking.local(x-w/2+1.3+2.6*i,.03,z+k*5.62,k===1?pi:0,()=>car(parking,pick(paints),{detail:false}))
  }

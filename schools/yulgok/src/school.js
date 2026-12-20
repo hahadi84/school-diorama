@@ -1,5 +1,6 @@
 import {T,v,Model,pi,cos,sin,tau,material,texture,caption,ink,solid,plain,brick,snowy,windows,mats,trim,black,green,steel,white,rand,random,pick,tint,r,clamp,disk,cube} from './model.js'
-import {UPPER, RED_TOP, redFace, plaza, cafeteria, fascia} from './levels.js'
+import {UPPER, RED_TOP, redFace, plaza, cafeteria, fascia, coveredBays, parkingWell} from './levels.js'
+import {parkingFlight} from './stairs.js'
 const red=0xe23b24,lemon=0xffc331,rose=0xf1ad9b,clay=0xe9a393,light=0xffdfcc,plinth=0xb9a695,edge=0xf7f4e8,roof1=snowy(0x717677),roof2=snowy(0x699f86),roof3=snowy(0xc0c7c4),blueRoof=snowy(0x468cbb),seam=snowy(0x939897)
 const steelBlue=0x506170
 const windowMats=Array.from({length:6},(_,j)=>{
@@ -108,6 +109,32 @@ function flags(m,x,y,z){
   mesh.rotateY(.32)
  }
 }
+// Small arched awning at the side entrance, to the right of the cafeteria.
+function sideEntrance(m){
+ const frame=0xc7ded2, width=2.38
+ m.local(cafeteria.x,0,cafeteria.z-3.18,pi/2,()=>{
+  m.box(0,.067,.11,width+.32,.088,.38,0xcbbfac)
+  m.box(0,.15,.027,width,2.29,.07,0x387763)
+  for(const d of [-1,1]){
+   m.plate(.495*d,1.185,.072,.92,1.95,windowMats[0],0,0xa8d9c4)
+   m.plate(.495*d,2.277,.072,.92,.155,windowMats[1])
+   for(const x of [.025,1.01])m.box(d*x,.15,.085,.052,2.25,.06,frame)
+   m.box(.495*d,1.15,.11,.99,.055,.055,frame)
+   m.box(.495*d,.15,.11,.99,.16,.055,frame)
+   m.cyl(.125*d,.88,.18,.023,.55,steel)
+  }
+  for(const y of [2.15,2.36])m.box(0,y,.092,2.05,.055,.045,frame)
+  // Quarter cylinder in narrow strips, with ribs that follow the same arc.
+  const arc=t=>[2.46+.52*cos(t),.1+1.19*sin(t)]
+  for(let i=0;i<10;i++){
+   const [y,z]=arc(pi*i/20),[Y,Z]=arc(pi*(i+1)/20)
+   m.shape(cube,0,(y+Y)/2,(z+Z)/2,2.82,.036,Math.hypot(Y-y,Z-z)+.006,0x69b89f,0,solid,true,Math.atan2(y-Y,Z-z))
+   for(let j=-2;j<=2;j++)m.bar(.70*j,y+.013,z+.012,.70*j,Y+.013,Z+.012,.041,frame,true)
+  }
+  m.box(0,2.427,1.30,2.87,.075,.067,frame)
+  for(const d of [-1,1])m.bar(d*1.37,2.1,0,d*1.37,2.46,1.27,.043,frame)
+ })
+}
 function cafeteriaEntrance(m){
  const {x,z,width,recess,walk}=cafeteria
  const depth=x-plaza.west, length=plaza.south-plaza.north, side=(length-width)/2
@@ -140,7 +167,77 @@ function cafeteriaEntrance(m){
   for(const y of [.078,2.247])m.box(0,y,front+.02,width,.08,.075,frame)
   m.box(0,2.36,.048,2.13,.49,.096,0x22554e)
   m.plate(0,2.605,.101,1.66,.455,caption('급식소','#fffeee','',3.65))
+  // Paired windows in the wall behind the parked cars.
+  for(const u of [-8.35,-5.64,-2.93,6.74,9.42]){
+   m.box(u,.96,.04,2.2,1.5,.085,0xc4c6bc)
+   m.plate(u,1.71,.09,2.04,1.36,windowMats[1])
+   m.box(u,1,.101,.054,1.4,.04,edge)
+   m.box(u,1.91,.1,2.06,.04,.047,edge)
+   m.box(u,.93,.09,2.27,.074,.19,trim)
+  }
  })
+ sideEntrance(m)
+}
+function parkingDeck(m){
+ const {west,east,north,south}=plaza
+ const {x0,x1,z0,z1}=parkingWell
+ // Split both the concrete and the tiled surface. The open well is real
+ // geometry, including the exposed edge of the slab and cut grout lines.
+ function panel(a,b,c,d){
+  const x=(a+b)/2,z=(c+d)/2,w=b-a,h=d-c
+  m.box(x,3.59,z,w,UPPER-.12-3.59,h,0xf2d197)
+  m.box(x,UPPER-.12,z,w,.12,h,0xe5d9c7)
+  for(let u=east-.9;u>a;u-=.9)if(u<b)m.box(u,UPPER+.003,z,.02,.006,h,0xb7afa3,0,plain)
+  for(let v=south-.9;v>c;v-=.9)if(v<d)m.box(x,UPPER+.003,v,w,.006,.02,0xb7afa3,0,plain)
+ }
+ panel(west,east,north,z0);panel(west,east,z1,south)
+ panel(west,x0,z0,z1);panel(x1,east,z0,z1)
+ for(let i=0;i<5;i++){
+  const z=coveredBays.edge-i*2*coveredBays.pitch
+  const beam=(a,b)=>m.box((a+b)/2,3.05,z,b-a,.56,.61,trim)
+  if(z-.305<z1&&z+.305>z0){
+   beam(cafeteria.x,x0-.17)
+  }else beam(cafeteria.x,east)
+ }
+ parkingFlight(m)
+ // Plain metal door beside the stairs, set back from the yellow fascia.
+ const end=z0+2.73,back=north+.56
+ m.local(x1,0,(end+back)/2,pi/2,()=>{
+  m.box(0,0,.069,end-back,3.595,.138,0xffce69)
+  m.box(0,.035,.151,end-back,.145,.038,0xafa28c)
+  m.box(0,.04,.17,1.75,2.34,.075,0x736e64)
+  m.box(0,.068,.19,1.64,2.24,.076,0xd8d2bf)
+  m.box(.25,.073,.23,.022,2.23,.018,0x888276)
+  m.box(.125,1.03,.264,.18,.038,.072,steel)
+  m.box(.18,1.01,.251,.073,.087,.045,0x666960)
+  for(let i=0;i<6;i++)m.box(-.274,.28+.042*i,.237,.69,.018,.022,0x988f7a)
+  m.cyl((back-end)/2+.13,.04,.222,.046,3.55,0xb1b8b6)
+ })
+}
+const garagePaving=texture(512,512,(g,w,h)=>{
+ g.fillStyle='#af9380';g.fillRect(0,0,w,h)
+ const R=rand(143)
+ for(let j=0;j<40;j++)for(let i=-1;i<20;i++){
+  g.fillStyle=['#bda290','#c3a795','#c6ac9b','#bea594'][Math.floor(R()*4)]
+  g.fillRect((i+j%2*.5)*w/20,j*h/40,w/20-1.05,h/40-1.05)
+ }
+})
+function coveredParking(m){
+ const {east,north,south,bayDepth}=plaza
+ const {pitch,count,edge:line}=coveredBays
+ const x=east-bayDepth/2,z=(north+south)/2,d=south-north
+ cafeteriaEntrance(m)
+ m.box(x,0,z,bayDepth,.031,d,0xb69c88)
+ const n=5
+ for(let i=0;i<n;i++)m.flat(x,.033,north+(i+.5)*d/n,bayDepth,d/n,garagePaving)
+ // A continuous threshold drain and three bays keep the entrance aisle free.
+ m.box(east-.125,.032,z,.194,.009,d,0x625e57,0,plain)
+ for(let i=.1;i<d;i+=.105)m.box(east-.125,.041,north+i,.17,.006,.024,0xaaa8a0,0,plain)
+ for(let i=0;i<=count;i++){
+  m.box(x+(cafeteria.walk-.35)/2,.042,line-i*pitch,bayDepth-cafeteria.walk-.35,.016,.08,white,0,plain)
+ }
+ m.box(x,0,south-.19,bayDepth,3.61,.38,0xcfc9b9)
+ parkingDeck(m)
 }
 export function school(m){
  // Northern classroom wing and the separate green rooftop stair volumes
@@ -202,21 +299,9 @@ export function school(m){
   m.plate(2.76,8.46,2.06,7.74,1.51,caption('꿈이 자라는 율곡','#fff3c7','',5))
  })
  // Elevated plaza, open lower bays, curved glazed entrance and the three flags
- const {west,east,north,south,bayDepth}=plaza
- const x=(west+east)/2,z=(north+south)/2,w=east-west,d=south-north
- const bayX=east-bayDepth/2
- cafeteriaEntrance(m)
- m.box(bayX,0,z,bayDepth,.031,d,0x55565a)
- for(let i=0;i<5;i++){
-  const line=-12.11-i*5.26
-  m.box(bayX,3.05,line,bayDepth,.56,.61,trim)
-  m.box(bayX+(cafeteria.walk-.35)/2,.042,line,bayDepth-cafeteria.walk-.35,.016,.08,white,0,plain)
- }
- m.box(bayX,0,south-.19,bayDepth,3.61,.38,0xcfc9b9)
- m.box(x,3.59,z,w,.46,d,0xf2d197)
- m.box(x,UPPER-.12,z,w,.12,d,0xe5d9c7)
- for(let i=1;i*.9<w;i++)m.box(east-i*.9,UPPER+.003,z,.02,.006,d,0xb7afa3,0,plain)
- for(let i=1;i*.9<d;i++)m.box(x,UPPER+.003,south-i*.9,w,.006,.02,0xb7afa3,0,plain)
+ const {east,north,south}=plaza
+ const z=(north+south)/2,d=south-north
+ coveredParking(m)
  m.box(fascia-.27,2.93,z,.54,1.19,d,0xffce69)
  m.box(fascia+.044,3.14,-22.95,.08,.81,9.41,0x203837)
  m.plate(fascia+.092,3.54,-22.95,8.6,.79,caption('함께 배우고 자라는 율곡초등학교','#ffdc68','',10),pi/2)

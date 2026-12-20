@@ -30,6 +30,7 @@ const m=new Model(); school(m);const turf=yard(m);town(m);const leaves=landscape
 // Probe the rendered box instances, including local transforms. Check both
 // sides of the joint, the path, steps, street-level court and red parapets.
 const {UPPER,RED_TOP,terrace,steps,GATE,laneHeight,fieldDatum,roadRise,wonRise,gateRise,gatePaving,rearWalkY,boundary,capY,vergeY,bayZ,turn,straight,wells,wallEnd,wallSegments,podium,redFace,walk,plaza,cafeteria,fascia,lot,travel,laneWidth,laneEdge,parallelBays,crossing}=await import('./src/levels.js')
+const {coveredBays,parkingStair:ps,parkingWell:well}=await import('./src/levels.js')
 const boxes=scene.children.filter(obj=>obj.isInstancedMesh&&obj.geometry instanceof T.BoxGeometry)
 scene.updateMatrixWorld(true)
 const checkHeight=(x,z,expected,from=4.4)=>{
@@ -44,27 +45,37 @@ const solidParts=scene.children.filter(o=>o.isInstancedMesh&&(o.geometry instanc
 // Sample the deck and rail in 3D on both sides of the joint.
 assert.equal(plaza.east,terrace.east)
 assert.equal(plaza.south,terrace.north)
-function faceAt(z,y,x){
+function faceAt(z,y,x,paint){
  const probe=new T.Raycaster(new T.Vector3(.6,y,z),new T.Vector3(-1,0,0))
- const face=probe.intersectObjects(solidParts,false)[0]?.point.x
+ const hit=probe.intersectObjects(solidParts,false)[0],face=hit?.point.x
  assert.ok(Math.abs(face-x)<.006,'Front at '+[y,z]+' was '+face+', expected '+x)
+ if(paint!==undefined){
+  const color=new T.Color()
+  hit.object.getColorAt(hit.instanceId,color)
+  assert.equal(color.getHex(),paint)
+ }
 }
 for(const z of [-30,-24.8,-13.5,terrace.north-.03,terrace.north+.03,-7.6,-2,6,14]){
- faceAt(z,3.99,fascia)
+ faceAt(z,3.99,fascia,z<terrace.north?0xffce69:undefined)
  faceAt(z,UPPER+1.065,terrace.east-.15+.0345)
 }
-// Each former post line must be clear to the back wall or the recessed door.
+// The two rows of old posts stay clear. Beyond them are the window frames,
+// the new stair and its yellow return, never a pillar in the aisle.
 assert.ok(Math.abs(cafeteria.z-(plaza.north+plaza.south)/2)<1e-6)
 assert.equal(cafeteria.x,plaza.east-plaza.bayDepth)
 assert.ok(cafeteria.walk>1.4 && cafeteria.walk<plaza.bayDepth-2.86-2.18)
 assert.ok(html.includes('급식소'))
 for(let i=0;i<5;i++){
  const z=-12.11-5.26*i
- if(i!==2)faceAt(z,2,cafeteria.x)
- checkHeight(plaza.east-5.1,z,.058,2.9)
+ if(i!==2)faceAt(z,2,[cafeteria.x,cafeteria.x+.0825,null,well.x1,well.x1+.138][i])
+ const surface=i<2?.058:ps.foot
+ checkHeight(plaza.east-5.1,z,surface,2.9)
  checkHeight(cafeteria.x+1,z,.067,2.9)
- checkHeight(plaza.east-.5,z,.058,2.9) // exposed white stripe below the beam
+ checkHeight(plaza.east-.5,z,surface,2.9)
 }
+assert.equal(coveredBays.count,3)
+assert.ok(coveredBays.edge-coveredBays.count*coveredBays.pitch>cafeteria.z+cafeteria.width/2+.8)
+for(let i=0;i<=coveredBays.count;i++)checkHeight(coveredBays.x,coveredBays.edge-i*coveredBays.pitch,.058,2.9)
 // Check both leaves, the glazed side panels and the unobstructed central approach.
 for(const dz of [-1.35,-.5,0,.5,1.35]){
  const z=cafeteria.z+dz
@@ -72,6 +83,24 @@ for(const dz of [-1.35,-.5,0,.5,1.35]){
  checkHeight(cafeteria.x+.85,z,.067,2.9)
 }
 faceAt(cafeteria.z,2.62,cafeteria.x+.096)
+// A full-height opening in the deck, including the tile grid and concrete
+// beams. Only the lowermost treads pass under the ceiling.
+assert.ok(ps.z<cafeteria.z-cafeteria.width/2 && well.z0<well.z1 && well.x1<plaza.east-1)
+assert.ok(well.z0>-33.63+1.4)
+assert.ok(ps.width>=2 && ps.count===22)
+const dh=(UPPER-ps.foot)/ps.count
+for(const x of [well.x0+.33,ps.x,well.x1-.33]){
+ checkHeight(x,ps.z+.52,ps.foot,2.8)
+ for(let i=0;i<ps.count;i++){
+  const z=ps.z-(i+.5)*ps.tread-(i>=ps.count/2?ps.landing:0),top=ps.foot+dh*(i+1)
+  checkHeight(x,z,top,z>well.z1?top+2.18:UPPER+2.18)
+ }
+ checkHeight(x,ps.z-ps.tread*ps.count/2-ps.landing/2,(ps.foot+UPPER)/2,UPPER+2.18)
+ checkHeight(x,well.z0-.72,UPPER,UPPER+2.18)
+}
+for(const z of [well.z0-.9,well.z1+.4,ps.z+.46])checkHeight(ps.x,z,UPPER,UPPER+2.1)
+for(const x of [well.x0-.55,well.x1+.55])checkHeight(x,(well.z0+well.z1)/2,UPPER,UPPER+2.1)
+console.log('OK • 노란 주차장 전면, 왼쪽 세 칸, 오른쪽 실내 계단 22단과 중간참, 윗마당 연결')
 for(const x of [-5.07,-4,-2.05,.82]){
  for(const z of [-15.12,-12.935,-12.925,-12.14,-11.41,-11.38,-11.37,-10.8]){
   checkHeight(x,z,.02+.06*Math.max(0,Math.min(1,(z+12.93)/(terrace.north+12.93))),5.5)
@@ -264,7 +293,7 @@ assert.equal(traffic.count,2*(through.length+roadTrips.length))
 console.log('OK • 학생과 원대로 차량의 재생 및 정지, 모형 시간은 고정')
 for(const [width,height] of [[1280,720],[375,812]]){
  globalThis.innerWidth=width;globalThis.innerHeight=height;resizeCamera()
- for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','parkingEntrance','lanePlan','downhill','court','gateEye','line','plaza','all']){
+ for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','parkingEntrance','parkingStairs','lanePlan','downhill','court','gateEye','line','plaza','all']){
   fly(stop,0);stepCamera(performance.now(),.03)
   assert.equal(skyline.visible,stop!=='gradeView')
   if(stop==='gradeView'){
@@ -277,6 +306,16 @@ for(const [width,height] of [[1280,720],[375,812]]){
    for(const z of [plaza.north,plaza.south]){
     const point=new T.Vector3(fascia,1.5,z).project(cam)
     assert.ok(Math.abs(point.x)<.99 && Math.abs(point.y)<.5,'Parking entrance cropped at '+width)
+   }
+  }
+  if(stop==='parkingStairs'){
+   assert.ok(html.includes('#parking-stairs')&&html.includes('주차장 안쪽 계단'))
+   // From below, sight the leading edge of the top tread, not its back edge.
+   for(const [x,y,z] of [[ps.x,ps.foot,ps.z],[ps.x,UPPER,well.z0+ps.tread],...(width>height?[[cafeteria.x,1.4,cafeteria.z]]:[])]){
+    const p=new T.Vector3(x,y+.045,z),screen=p.clone().project(cam)
+    assert.ok(Math.abs(screen.x)<.85&&Math.abs(screen.y)<.67,'Stair view cropped '+[width,x,y,z])
+    const ray=new T.Raycaster(cam.position,p.clone().sub(cam.position).normalize(),0,p.distanceTo(cam.position)-.15)
+    assert.ok(!ray.intersectObjects(solidParts,false).length,'View of parking stair blocked '+[x,y,z])
    }
   }
   if(stop==='lanePlan'){
