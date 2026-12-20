@@ -27,7 +27,9 @@ const scenes={
  straightSteps:[-8.55,2.04,straight.z,90,55,22,21.4,24],
  play:[-19,UPPER+2.2,15,28,31,36,26,29],
  parkingEntrance:[-7,1.48,-22.755,90,2.8,28,10,37],
- parkingStairs:[-4.16,1.61,parkingStair.z+4.99,46,-2.1,0,0,88],
+ parkingStairs:[-5.55,1.61,parkingStair.z+6.95,43,-1.5,0,0,91],
+ parkingLanding:[-9.20,2.76,-31.33,70,74,12.5,12.35,32],
+ parkingLED:[-5.08,3.26,-22.95,75,5,13.5,6.8,35],
  parking:[8.8,1.35,-21.5,9.7,82,56,39,14],
  lanePlan:[2.4,1.84,9,90,89.98,102,58,10],
  rear:[laneCenter(52)-.77,GATE+2.96-30*sin(9.1*rad),60.02-30*cos(9.1*rad),0,9.1,66,42,70],
@@ -62,9 +64,8 @@ function pose(key){
  const [x,y,z,theta,pitch,w,h,fov=10]=scenes[key]
  const tall=innerHeight>innerWidth*1.16
  if(key==='parkingStairs'){
-  // Stand inside the traffic lane's western edge. In portrait, look
-  // along the flight so the first step and the upper landing fit together.
-  const R=8.55,bearing=tall?32:theta,lens=clamp(2/rad*Math.atan(Math.tan(fov*rad/2)/aspect),45,86)
+  // Look along the first flight from just inside the yellow fascia.
+  const R=8.55,bearing=tall?20:theta,lens=clamp(2/rad*Math.atan(Math.tan(fov*rad/2)/aspect),45,86)
   return {x:x-R*sin(bearing*rad)*cos(pitch*rad),y:y-R*sin(pitch*rad),z:z-R*cos(bearing*rad)*cos(pitch*rad),
     theta:bearing,pitch,span:2*R*Math.tan(lens*rad*.5),fov:lens}
  }

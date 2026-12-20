@@ -14,14 +14,20 @@ export const cafeteria={
 // From the drive the three covered spaces are on the left. The right
 // side is a pedestrian approach, with its own flight up to the flag plaza.
 export const coveredBays={edge:-12.11,pitch:2.63,count:3,x:plaza.east-2.86}
+// The storeroom jamb and the first riser share a plane. From the driveway
+// the first flight goes right (-Z), then turns left into the building (-X).
+export const storeroom={front:plaza.east-1.04,thickness:.14,end:-28.48,back:plaza.north+.56}
+const innerFace=storeroom.front-storeroom.thickness, stairWidth=2.2
 export const parkingStair={
- x:plaza.east-2.36,z:-25.05,width:2.36,foot:.031,
- count:22,tread:.275,landing:.98
+ x:innerFace-stairWidth/2,z:storeroom.end,width:stairWidth,foot:.031,
+ first:10,second:12,tread:.275
 }
-const ps=parkingStair
+const ps=parkingStair,landingEdge=ps.z-ps.first*ps.tread
 export const parkingWell={
- x0:ps.x-ps.width/2,x1:ps.x+ps.width/2,
- z0:ps.z-ps.count*ps.tread-ps.landing,z1:ps.z-5*ps.tread
+ x0:innerFace-ps.width-ps.second*ps.tread,x1:innerFace,
+ z0:landingEdge-ps.width,z1:landingEdge,
+ elbow:innerFace-ps.width,mouth:ps.z-ps.tread,
+ level:ps.foot+(UPPER-ps.foot)*ps.first/(ps.first+ps.second)
 }
 export const fascia=terrace.east+.027
 

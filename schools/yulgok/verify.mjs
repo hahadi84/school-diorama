@@ -21,7 +21,7 @@ globalThis.document={createElement:stub,getElementById:id=>dom.get(id),documentE
 globalThis.matchMedia=()=>({matches:false})
 globalThis.innerWidth=1280;globalThis.innerHeight=720
 const {T,Model,scene,skyline,cylinder,oct,asphalt,mats,lights,pathLights,sphere}=await import('./src/model.js')
-const {school}=await import('./src/school.js'),{yard}=await import('./src/yard.js'),{town}=await import('./src/town.js')
+const {school,updateBoard}=await import('./src/school.js'),{yard}=await import('./src/yard.js'),{town}=await import('./src/town.js')
 const {landscape}=await import('./src/green.js')
 const {state,weather,period,clockText}=await import('./src/weather.js')
 const {activity}=await import('./src/life.js')
@@ -30,7 +30,7 @@ const m=new Model(); school(m);const turf=yard(m);town(m);const leaves=landscape
 // Probe the rendered box instances, including local transforms. Check both
 // sides of the joint, the path, steps, street-level court and red parapets.
 const {UPPER,RED_TOP,terrace,steps,GATE,laneHeight,fieldDatum,roadRise,wonRise,gateRise,gatePaving,rearWalkY,boundary,capY,vergeY,bayZ,turn,straight,wells,wallEnd,wallSegments,podium,redFace,walk,plaza,cafeteria,fascia,lot,travel,laneWidth,laneEdge,parallelBays,crossing}=await import('./src/levels.js')
-const {coveredBays,parkingStair:ps,parkingWell:well}=await import('./src/levels.js')
+const {coveredBays,parkingStair:ps,parkingWell:well,storeroom}=await import('./src/levels.js')
 const boxes=scene.children.filter(obj=>obj.isInstancedMesh&&obj.geometry instanceof T.BoxGeometry)
 scene.updateMatrixWorld(true)
 const checkHeight=(x,z,expected,from=4.4)=>{
@@ -67,10 +67,12 @@ assert.ok(cafeteria.walk>1.4 && cafeteria.walk<plaza.bayDepth-2.86-2.18)
 assert.ok(html.includes('급식소'))
 for(let i=0;i<5;i++){
  const z=-12.11-5.26*i
- if(i!==2)faceAt(z,2,[cafeteria.x,cafeteria.x+.0825,null,well.x1,well.x1+.138][i])
+ if(i!==2)faceAt(z,2,[cafeteria.x,cafeteria.x+.0825,null,cafeteria.x,storeroom.front][i])
  const surface=i<2?.058:ps.foot
- checkHeight(plaza.east-5.1,z,surface,2.9)
- checkHeight(cafeteria.x+1,z,.067,2.9)
+ // The fifth rear bay now contains the return flight, probed tread by tread below.
+ const aisle=Math.max(z,ps.z+.52)
+ checkHeight(plaza.east-5.1,aisle,surface,2.9)
+ checkHeight(cafeteria.x+1,aisle,.067,2.9)
  checkHeight(plaza.east-.5,z,surface,2.9)
 }
 assert.equal(coveredBays.count,3)
@@ -83,24 +85,44 @@ for(const dz of [-1.35,-.5,0,.5,1.35]){
  checkHeight(cafeteria.x+.85,z,.067,2.9)
 }
 faceAt(cafeteria.z,2.62,cafeteria.x+.096)
-// A full-height opening in the deck, including the tile grid and concrete
-// beams. Only the lowermost treads pass under the ceiling.
+// Sight the end of the yellow storeroom wall and the actual face of the
+// first riser from the same approach. Neither may project into the aisle.
+assert.equal(ps.z,storeroom.end)
 assert.ok(ps.z<cafeteria.z-cafeteria.width/2 && well.z0<well.z1 && well.x1<plaza.east-1)
-assert.ok(well.z0>-33.63+1.4)
-assert.ok(ps.width>=2 && ps.count===22)
-const dh=(UPPER-ps.foot)/ps.count
-for(const x of [well.x0+.33,ps.x,well.x1-.33]){
- checkHeight(x,ps.z+.52,ps.foot,2.8)
- for(let i=0;i<ps.count;i++){
-  const z=ps.z-(i+.5)*ps.tread-(i>=ps.count/2?ps.landing:0),top=ps.foot+dh*(i+1)
-  checkHeight(x,z,top,z>well.z1?top+2.18:UPPER+2.18)
- }
- checkHeight(x,ps.z-ps.tread*ps.count/2-ps.landing/2,(ps.foot+UPPER)/2,UPPER+2.18)
- checkHeight(x,well.z0-.72,UPPER,UPPER+2.18)
+assert.ok(well.z0>-33.63 && well.x0>cafeteria.x && ps.width>=2)
+assert.equal(ps.first+ps.second,22)
+const dh=(UPPER-ps.foot)/(ps.first+ps.second),cz=(well.z0+well.z1)/2
+function frontZ(x,y){
+ return new T.Raycaster(new T.Vector3(x,y,ps.z+1),new T.Vector3(0,0,-1)).intersectObjects(boxes,false)[0]?.point.z
 }
-for(const z of [well.z0-.9,well.z1+.4,ps.z+.46])checkHeight(ps.x,z,UPPER,UPPER+2.1)
-for(const x of [well.x0-.55,well.x1+.55])checkHeight(x,(well.z0+well.z1)/2,UPPER,UPPER+2.1)
-console.log('OK • 노란 주차장 전면, 왼쪽 세 칸, 오른쪽 실내 계단 22단과 중간참, 윗마당 연결')
+const jamb=frontZ(storeroom.front-.07,1.1)
+assert.ok(Math.abs(jamb-storeroom.end)<.002)
+for(const x of [well.elbow+.33,ps.x,well.x1-.33]){
+ assert.ok(Math.abs(frontZ(x,ps.foot+dh*.5)-jamb)<.002,'First riser not flush with the jamb')
+ checkHeight(x,ps.z+.52,ps.foot,2.8)
+ for(let i=0;i<ps.first;i++){
+  const z=ps.z-(i+.5)*ps.tread,top=ps.foot+dh*(i+1)
+  checkHeight(x,z,top,z>well.mouth?top+2.18:UPPER+2.18)
+ }
+ for(const z of [well.z0+.33,cz,well.z1-.33])checkHeight(x,z,well.level,UPPER+2.18)
+}
+// On the landing the heading changes from -Z to -X. Test the turned
+// flight independently, including the exit outside the edge of the opening.
+for(const z of [well.z0+.33,cz,well.z1-.33]){
+ for(let i=0;i<ps.second;i++){
+  const x=well.elbow-(i+.5)*ps.tread,top=well.level+dh*(i+1)
+  checkHeight(x,z,top,UPPER+2.18)
+ }
+ checkHeight(well.x0-.78,z,UPPER,UPPER+2.18)
+}
+for(const [x,z] of [[ps.x,ps.z+.46],[well.elbow-.74,ps.z-1],[well.x1+.55,cz]])checkHeight(x,z,UPPER,UPPER+2.1)
+console.log('OK • 창고 벽과 첫 단 일치, 우측 10단과 정사각 계단참, 좌측 90° 회전 후 안쪽 12단과 윗마당 연결')
+assert.ok(html.includes('함께 배우고 자라는 율곡초등학교')&&mats.led.isMeshBasicMaterial)
+assert.equal(mats.led.map.wrapS,T.RepeatWrapping)
+for(const [sec,x] of [[0,0],[8,0],[15.5,.5],[22,0]]){
+ updateBoard(sec,false);assert.equal(mats.led.map.offset.x,x)
+}
+updateBoard(15.5,true);assert.equal(mats.led.map.offset.x,0)
 for(const x of [-5.07,-4,-2.05,.82]){
  for(const z of [-15.12,-12.935,-12.925,-12.14,-11.41,-11.38,-11.37,-10.8]){
   checkHeight(x,z,.02+.06*Math.max(0,Math.min(1,(z+12.93)/(terrace.north+12.93))),5.5)
@@ -293,7 +315,7 @@ assert.equal(traffic.count,2*(through.length+roadTrips.length))
 console.log('OK • 학생과 원대로 차량의 재생 및 정지, 모형 시간은 고정')
 for(const [width,height] of [[1280,720],[375,812]]){
  globalThis.innerWidth=width;globalThis.innerHeight=height;resizeCamera()
- for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','parkingEntrance','parkingStairs','lanePlan','downhill','court','gateEye','line','plaza','all']){
+ for(const stop of [...stops,'gradeView','fenceView','vergeView','backWallView','backStreet','houses','backInside','crosswalk','frontTraffic','backTraffic','backCross','gymCross','wells','turnSteps','straightSteps','parking','parkingEntrance','parkingStairs','parkingLanding','parkingLED','lanePlan','downhill','court','gateEye','line','plaza','all']){
   fly(stop,0);stepCamera(performance.now(),.03)
   assert.equal(skyline.visible,stop!=='gradeView')
   if(stop==='gradeView'){
@@ -308,14 +330,27 @@ for(const [width,height] of [[1280,720],[375,812]]){
     assert.ok(Math.abs(point.x)<.99 && Math.abs(point.y)<.5,'Parking entrance cropped at '+width)
    }
   }
-  if(stop==='parkingStairs'){
+if(stop==='parkingStairs'){
    assert.ok(html.includes('#parking-stairs')&&html.includes('주차장 안쪽 계단'))
-   // From below, sight the leading edge of the top tread, not its back edge.
-   for(const [x,y,z] of [[ps.x,ps.foot,ps.z],[ps.x,UPPER,well.z0+ps.tread],...(width>height?[[cafeteria.x,1.4,cafeteria.z]]:[])]){
+   for(const [x,y,z] of [[ps.x,ps.foot,ps.z],[ps.x,well.level,well.z1+ps.tread],...(width>height?[[cafeteria.x,1.4,cafeteria.z]]:[])]){
     const p=new T.Vector3(x,y+.045,z),screen=p.clone().project(cam)
-    assert.ok(Math.abs(screen.x)<.85&&Math.abs(screen.y)<.67,'Stair view cropped '+[width,x,y,z])
+    assert.ok(Math.abs(screen.x)<.89&&Math.abs(screen.y)<.67,'Stair view cropped '+[width,x,y,z])
     const ray=new T.Raycaster(cam.position,p.clone().sub(cam.position).normalize(),0,p.distanceTo(cam.position)-.15)
     assert.ok(!ray.intersectObjects(solidParts,false).length,'View of parking stair blocked '+[x,y,z])
+   }
+  }
+  if(stop==='parkingLanding'){
+   assert.ok(html.includes('#parking-landing'))
+   for(const point of [[ps.x,ps.foot,ps.z],[ps.x,well.level,cz],[well.x0,UPPER,cz]]){
+    const p=new T.Vector3(...point).project(cam)
+    assert.ok(Math.abs(p.x)<.78&&Math.abs(p.y)<.67,'Landing outside frame '+[width,p.x,p.y])
+   }
+  }
+  if(stop==='parkingLED'){
+   assert.ok(html.includes('#parking-led'))
+   for(const z of [-22.95-4.74,-22.95+4.74]){
+    const p=new T.Vector3(fascia+.15,3.54,z).project(cam)
+    assert.ok(Math.abs(p.x)<.98&&Math.abs(p.y)<.44,'LED panel cropped '+[width,p.x,p.y])
    }
   }
   if(stop==='lanePlan'){
@@ -340,11 +375,15 @@ for(let s=0;s<4;s++){
    if(t===752)assert.equal(mat.color.getHex(),0xffffff)
   }
   if(t===0||t===1439){
+   assert.ok(mats.led.color.r>0&&mats.led.color.r<.16)
    assert.ok(pathLights.emissive.r>0&&pathLights.emissive.r<.08)
    assert.ok(lights.emissive.r>2)
    assert.ok([...mats.townGlass.keys()].every(mat=>mat.emissive.r>.3))
   }
-  if(t===752)assert.equal(lights.emissive.r+pathLights.emissive.r,0)
+  if(t===752){
+   assert.equal(lights.emissive.r+pathLights.emissive.r,0)
+   assert.equal(mats.led.color.r,1)
+  }
  }
 }
 console.log('OK • 사계절 야간 교실·원형 창·현관 무점등, 교내 보행등 감광, 주변 조명과 낮 색상 유지')

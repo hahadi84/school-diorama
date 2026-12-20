@@ -67,55 +67,75 @@ function rail(m,x,z,X,Z){
  }
  for(let y of [.13,1.065])m.bar(x,UPPER+y,z,X,UPPER+y,Z,y>1?.069:.042,steel)
 }
-// The covered stair shares the tread geometry, but starts on the garage floor.
+// Each local run climbs towards -Z. Only the second indoor run rotates.
+function flight(m,w,tread,n,foot,base,dh,indoor=false){
+ const len=n*tread
+ for(let i=0;i<n;i++){
+  const z=-i*tread,top=base+dh*(i+1)
+  m.box(0,foot-.06,z-tread/2,w,top-foot+.016,tread,indoor?0x8c8279:0x9f9e96)
+  m.box(0,top-.044,z-tread/2,w,.044,indoor?tread:tread+.012,indoor?0xc6b8aa:cap)
+  m.box(0,top+.001,z-.044,w-.025,.004,.025,0x948875,0,plain)
+ }
+ for(let d of [-1,1]){
+  const x=d*(w/2-.107),wall=indoor&&base===foot
+  for(let i=0;i<=n;i++){
+   if(i%3&&i!==n)continue
+   const y=base+dh*i,z=-i*tread
+   if(wall)m.bar(d*w/2,y+.93,z,x,y+.93,z,.039,steel)
+   else m.cyl(x,y-.01,z,.03,.96,steel)
+  }
+  for(const y of wall?[.95]:[.65,.95])m.bar(x,base+y,0,x,base+dh*n+y,-len,.062,steel)
+ }
+}
+function warningStrip(m,w,y,z,sign){
+ for(let j=0;j<3;j++)m.box(0,y+.004,z+sign*(.11+j*.094),w-.36,.008,.065,0xe3b839,0,plain)
+}
 function ascend(m,s,rotation){
- const inside=s===parkingStair
- const {tread,landing,count}=inside?s:steps,foot=inside?s.foot:laneHeight(s.z),dh=(UPPER-foot)/count
+ const {tread,landing,count}=steps,foot=laneHeight(s.z),dh=(UPPER-foot)/count
  const half=count/2,len=tread*half,w=s.width
  m.local(s.x,0,s.z,rotation,()=>{
-  for(let k=0;k<2;k++){
-   const start=k*(len+landing),base=foot+k*half*dh
-   for(let i=0;i<half;i++){
-    const z=-start-i*tread,top=base+dh*(i+1)
-    m.box(0,foot-.06,z-tread/2,w,top-foot+.016,tread,inside?0x8c8279:0x9f9e96)
-    m.box(0,top-.044,z-tread/2,w,.044,tread+.012,inside?0xc6b8aa:cap)
-    m.box(0,top+.001,z-.044,w-.025,.004,.025,0x948875,0,plain)
-   }
-   for(let d of [-1,1]){
-    const x=d*(w/2-.107)
-    const wall=inside&&d<0
-    for(let i=0;i<=half;i++){
-     if(i%3&&i!==half)continue
-     const y=base+dh*i,z=-start-i*tread
-     if(wall&&y+.95<UPPER)m.bar(-w/2,y+.93,z,x,y+.93,z,.039,steel)
-     else m.cyl(x,y-.01,z,.03,.96,steel)
-    }
-    for(let y of wall?[.95]:[.65,.95]){
-     m.bar(x,base+y,-start,x,base+dh*half+y,-start-len,.062,steel)
-     if(!k)m.bar(x,base+half*dh+y,-len,x,base+half*dh+y,-len-landing,.062,steel)
-    }
-   }
+  for(let k=0;k<2;k++)m.local(0,0,-k*(len+landing),0,()=>flight(m,w,tread,half,foot,foot+k*half*dh,dh))
+  for(const d of [-1,1])for(const h of [.65,.95]){
+   const x=d*(w/2-.107),y=foot+half*dh+h
+   m.bar(x,y,-len,x,y,-len-landing,.062,steel)
   }
-  if(inside){
-   m.box(0,foot-.035,-len-landing/2,w,half*dh-.009,landing,0x8c8279)
-   m.box(0,foot+half*dh-.044,-len-landing/2,w,.044,landing,0xc6b8aa)
-  }else m.box(0,foot-.035,-len-landing/2,w,half*dh+.035,landing,0xd7d2c5)
-  for(let y of [0,1])for(let j=0;j<3;j++)m.box(0,(y?UPPER:foot)+.004,y?-2*len-landing-.11-j*.094:.11+j*.094,w-.36,.008,.065,0xe3b839,0,plain)
+  m.box(0,foot-.035,-len-landing/2,w,half*dh+.035,landing,0xd7d2c5)
+  warningStrip(m,w,foot,0,1);warningStrip(m,w,UPPER,-2*len-landing,-1)
  })
 }
 export function parkingFlight(m){
- const {x0,x1,z0,z1}=parkingWell
- const {z}=parkingStair
- // Peach stair wall, with a handrail fixed on the inside face.
- m.box(x0-.085,0,(z+z0)/2,.17,UPPER-.12,z-z0,0xf0b896)
- m.box(x0-.085,0,z+.009,.17,.19,.023,0x947e70)
- ascend(m,parkingStair,0)
- // Keep the north end open for the turn onto the upper courtyard.
- for(const [x,X] of [[x0-.075,x0+.107],[x1+.075,x1-.107]]){
-  rail(m,x,z0,x,z1+.075)
-  m.bar(X,UPPER+.95,z0,x,UPPER+.95,z0,.062,steel)
- }
- rail(m,x0-.075,z1+.075,x1+.075,z1+.075)
+ const {x0,x1,z0,z1,mouth,elbow,level}=parkingWell
+ const {x,z,width:w,first,second,tread,foot}=parkingStair
+ const dh=(UPPER-foot)/(first+second),mid=(z0+z1)/2
+ // Peach wall stops at the inside corner, leaving the turn unobstructed.
+ m.box(elbow-.085,0,(z+z1)/2,.17,UPPER-.12,z-z1,0xf0b896)
+ m.box(elbow-.085,0,z+.007,.17,.19,.014,0x947e70)
+ // Close the undercroft and the gap to the classroom wall at the return.
+ const side=(x0+elbow)/2
+ m.box(side,0,z1+.065,elbow-x0,UPPER-.12,.13,0xefd0b0)
+ m.box(side,0,z1+.139,elbow-x0,.19,.018,0x947e70)
+ m.box((x0+x1)/2,0,z0-.115,x1-x0,UPPER-.12,.23,0xf0b896)
+ m.local(x,0,z,0,()=>{
+  flight(m,w,tread,first,foot,foot,dh,true)
+  warningStrip(m,w,foot,0,1)
+ })
+ m.box(x,0,mid,w,level-.044,w,0x8c8279)
+ m.box(x,level-.044,mid,w,.044,w,0xc6b8aa)
+ m.local(elbow,0,mid,pi/2,()=>{
+  flight(m,w,tread,second,foot,level,dh,true)
+  warningStrip(m,w,UPPER,-second*tread,-1)
+ })
+ // Handrails follow the two edges of the square landing, never its diagonal.
+ const hand=level+.95,r=.107
+ m.bar(x1-r,hand,z1,x1-r,hand,z0+r,.062,steel)
+ m.bar(x1-r,hand,z0+r,elbow,hand,z0+r,.062,steel)
+ m.cyl(x1-r,level,z0+r,.031,.95,steel)
+ m.bar(elbow+r,hand,z1,elbow+r,hand,z1-r,.062,steel)
+ m.bar(elbow+r,hand,z1-r,elbow,hand,z1-r,.062,steel)
+ // The guard follows the L-shaped opening, with the exit clear to the west.
+ const a=.075,outline=[[x0,z0-a],[x1+a,z0-a],[x1+a,mouth+a],[elbow-a,mouth+a],[elbow-a,z1+a],[x0,z1+a]]
+ for(let i=1;i<outline.length;i++)rail(m,...outline[i-1],...outline[i])
+ for(const [Z,E] of [[z0+r,z0-a],[z1-r,z1+a]])m.bar(x0,UPPER+.95,Z,x0,UPPER+.95,E,.062,steel)
 }
 function plantedBank(m){
  // Past the end of the assembly stand the exposed wall gives way to a sloped bed.

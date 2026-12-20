@@ -1,5 +1,5 @@
 import {T,scene,Model,v,min,max,clamp} from './model.js'
-import {school} from './school.js'
+import {school,updateBoard} from './school.js'
 import {yard} from './yard.js'
 import {town} from './town.js'
 import {landscape} from './green.js'
@@ -29,12 +29,14 @@ async function start(){
  const initialView=()=>({
   '#parking-entrance':'parkingEntrance',
   '#parking-stairs':'parkingStairs',
+  '#parking-landing':'parkingLanding','#parking-led':'parkingLED',
   '#terrain':'gradeView','#fence':'fenceView','#verge':'vergeView','#back-wall':'backWallView',
   '#back-street':'backStreet','#houses':'houses','#field-side':'backInside'
  })[location.hash]||'wide'
  fly(initialView(),0)
  window.addEventListener('hashchange',()=>fly(initialView()))
- let prev=performance.now(),sec=0,shadow=-1,slow=0
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ let prev=performance.now(),sec=0,shadow=-1,slow=0,boardTime=0
  document.addEventListener('visibilitychange',()=>{prev=performance.now()})
  function draw(n){
   const dt=clamp((n-prev)/1000,.001,.32)
@@ -47,6 +49,8 @@ async function start(){
   prev=n;sec+=dt;tick(dt)
   let dist=stepCamera(n,dt)
   light(sec,dist);life(dt);pins()
+  if(state.playing)boardTime+=dt*state.rate
+  updateBoard(boardTime,reducedMotion.matches)
   if(state.playing&&n-shadow>(reduced?108:58)){renderer.shadowMap.needsUpdate=true;shadow=n}
   renderer.render(scene,cam)
  }

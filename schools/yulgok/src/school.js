@@ -1,5 +1,5 @@
-import {T,v,Model,pi,cos,sin,tau,material,texture,caption,ink,solid,plain,brick,snowy,windows,mats,trim,black,green,steel,white,rand,random,pick,tint,r,clamp,disk,cube} from './model.js'
-import {UPPER, RED_TOP, redFace, plaza, cafeteria, fascia, coveredBays, parkingWell} from './levels.js'
+import {T,v,Model,pi,cos,sin,tau,material,texture,paint,caption,ink,solid,plain,brick,snowy,windows,mats,trim,black,green,steel,white,rand,random,pick,tint,r,clamp,disk,cube} from './model.js'
+import {UPPER, RED_TOP, redFace, plaza, cafeteria, fascia, coveredBays, parkingWell,storeroom} from './levels.js'
 import {parkingFlight} from './stairs.js'
 const red=0xe23b24,lemon=0xffc331,rose=0xf1ad9b,clay=0xe9a393,light=0xffdfcc,plinth=0xb9a695,edge=0xf7f4e8,roof1=snowy(0x717677),roof2=snowy(0x699f86),roof3=snowy(0xc0c7c4),blueRoof=snowy(0x468cbb),seam=snowy(0x939897)
 const steelBlue=0x506170
@@ -135,6 +135,46 @@ function sideEntrance(m){
   for(const d of [-1,1])m.bar(d*1.37,2.1,0,d*1.37,2.46,1.27,.043,frame)
  })
 }
+// Rasterize the lettering once. The board scrolls in whole LED columns,
+// so there is no per-frame canvas upload and the diodes stay fixed.
+const ledCols=384,ledRows=30
+const ledPanel=paint(ledCols*8,ledRows*8,g=>{
+ const mask=document.createElement('canvas')
+ mask.width=ledCols;mask.height=ledRows
+ const c=mask.getContext('2d')
+ c.font='800 23px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff'
+ c.fillText('함께 배우고 자라는 율곡초등학교',ledCols/2,ledRows/2,ledCols-22)
+ const pixels=c.getImageData(0,0,ledCols,ledRows).data
+ g.fillStyle='#080e11';g.fillRect(0,0,ledCols*8,ledRows*8)
+ for(let j=0;j<ledRows;j++)for(let i=0;i<ledCols;i++){
+  const a=pixels[(j*ledCols+i)*4+3],x=i*8+4,y=j*8+4
+  const dot=(r,color)=>{g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=color;g.fill()}
+  dot(2.96,'#1d282a')
+  if(a<44)continue
+  g.globalAlpha=Math.min(1,a/145)
+  dot(4.23,'#ff940038');dot(3.24,'#ffac1c');dot(2.47,'#fff28b')
+  g.globalAlpha=1
+ }
+})
+ledPanel.wrapS=T.RepeatWrapping
+// A self-lit panel, independent of the classroom glazing and street lights.
+mats.led=new T.MeshBasicMaterial({map:ledPanel})
+export function updateBoard(elapsed,reduceMotion){
+ const phase=elapsed%22
+ ledPanel.offset.x=reduceMotion?0:Math.floor(Math.max(0,phase-9)*ledCols/13)/ledCols
+}
+function schoolSign(m){
+ m.local(fascia,3.54,-22.95,pi/2,()=>{
+  m.box(0,-.435,.066,9.48,.87,.13,0x26343a)
+  m.box(0,-.407,.136,9.42,.814,.029,0x10191c)
+  m.plate(0,0,.153,9.24,9.24*ledRows/ledCols,mats.led)
+  for(const d of [-1,1]){
+   m.box(0,.402*d-.012,.151,9.40,.024,.016,0x45555b)
+   for(const y of [-.32,0,.32])m.ball(d*4.667,y,.154,.039,.039,.018,steel)
+  }
+ })
+}
 function cafeteriaEntrance(m){
  const {x,z,width,recess,walk}=cafeteria
  const depth=x-plaza.west, length=plaza.south-plaza.north, side=(length-width)/2
@@ -168,7 +208,7 @@ function cafeteriaEntrance(m){
   m.box(0,2.36,.048,2.13,.49,.096,0x22554e)
   m.plate(0,2.605,.101,1.66,.455,caption('급식소','#fffeee','',3.65))
   // Paired windows in the wall behind the parked cars.
-  for(const u of [-8.35,-5.64,-2.93,6.74,9.42]){
+  for(const u of [-8.35,-5.64,-2.93,6.74]){
    m.box(u,.96,.04,2.2,1.5,.085,0xc4c6bc)
    m.plate(u,1.71,.09,2.04,1.36,windowMats[1])
    m.box(u,1,.101,.054,1.4,.04,edge)
@@ -180,7 +220,7 @@ function cafeteriaEntrance(m){
 }
 function parkingDeck(m){
  const {west,east,north,south}=plaza
- const {x0,x1,z0,z1}=parkingWell
+ const {x0,x1,z0,z1,mouth,elbow}=parkingWell
  // Split both the concrete and the tiled surface. The open well is real
  // geometry, including the exposed edge of the slab and cut grout lines.
  function panel(a,b,c,d){
@@ -190,20 +230,21 @@ function parkingDeck(m){
   for(let u=east-.9;u>a;u-=.9)if(u<b)m.box(u,UPPER+.003,z,.02,.006,h,0xb7afa3,0,plain)
   for(let v=south-.9;v>c;v-=.9)if(v<d)m.box(x,UPPER+.003,v,w,.006,.02,0xb7afa3,0,plain)
  }
- panel(west,east,north,z0);panel(west,east,z1,south)
- panel(west,x0,z0,z1);panel(x1,east,z0,z1)
+ panel(west,east,north,z0);panel(west,east,mouth,south)
+ panel(west,x0,z0,z1);panel(west,elbow,z1,mouth)
+ panel(x1,east,z0,mouth)
  for(let i=0;i<5;i++){
   const z=coveredBays.edge-i*2*coveredBays.pitch
   const beam=(a,b)=>m.box((a+b)/2,3.05,z,b-a,.56,.61,trim)
-  if(z-.305<z1&&z+.305>z0){
-   beam(cafeteria.x,x0-.17)
+  if(z-.305<mouth&&z+.305>z0){
+   beam(cafeteria.x,(z-.305<z1?x0:elbow)-.17)
   }else beam(cafeteria.x,east)
  }
  parkingFlight(m)
  // Plain metal door beside the stairs, set back from the yellow fascia.
- const end=z0+2.73,back=north+.56
+ const {end,back,thickness}=storeroom
  m.local(x1,0,(end+back)/2,pi/2,()=>{
-  m.box(0,0,.069,end-back,3.595,.138,0xffce69)
+  m.box(0,0,thickness/2,end-back,3.595,thickness,0xffce69)
   m.box(0,.035,.151,end-back,.145,.038,0xafa28c)
   m.box(0,.04,.17,1.75,2.34,.075,0x736e64)
   m.box(0,.068,.19,1.64,2.24,.076,0xd8d2bf)
@@ -303,8 +344,7 @@ export function school(m){
  const z=(north+south)/2,d=south-north
  coveredParking(m)
  m.box(fascia-.27,2.93,z,.54,1.19,d,0xffce69)
- m.box(fascia+.044,3.14,-22.95,.08,.81,9.41,0x203837)
- m.plate(fascia+.092,3.54,-22.95,8.6,.79,caption('함께 배우고 자라는 율곡초등학교','#ffdc68','',10),pi/2)
+ schoolSign(m)
  m.cyl(-21.68,4.1,-34,6.13,6.87,0xffe1d5,solid,disk)
  for(let i=0;i<6;i++)m.local(-21.68,4.13,-34,(i+.5)*pi/12,()=>{
   for(let j=0;j<2;j++){m.box(0,.22+j*3.2,6.11,1.45,2.72,.17,steelBlue,0,windows);m.box(0,.22+j*3.2,6.22,.05,2.72,.05,edge)}

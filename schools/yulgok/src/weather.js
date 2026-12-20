@@ -71,6 +71,7 @@ export function weather(renderer,leaves,turf){
   // The school is closed. Keep the pane texture and frame contrast in
   // ambient skylight, with no artificial light behind the glass.
   for(const mat of mats.schoolGlass)mat.color.setRGB(1-.34*night,1-.17*night,1-.04*night)
+  mats.led.color.setScalar(1-.86*night)
   for(const [mat,power] of mats.townGlass)mat.emissive.set(0xffbc67).multiplyScalar(night*power)
   pathLights.emissive.set(0xffe2ae).multiplyScalar(night*.065)
   lights.emissive.set(0xffda93).multiplyScalar(night*2.4)
