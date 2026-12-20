@@ -29,7 +29,7 @@ const {resizeCamera,fly,cam,stepCamera}=await import('./src/camera.js')
 const m=new Model(); school(m);const turf=yard(m);town(m);const leaves=landscape(m);m.end()
 // Probe the rendered box instances, including local transforms. Check both
 // sides of the joint, the path, steps, street-level court and red parapets.
-const {UPPER,RED_TOP,terrace,steps,GATE,laneHeight,fieldDatum,roadRise,wonRise,gateRise,gatePaving,rearWalkY,boundary,capY,vergeY,bayZ,turn,straight,wells,wallEnd,wallSegments,podium,redFace,walk,plaza,fascia,lot,travel,laneWidth,laneEdge,parallelBays,crossing}=await import('./src/levels.js')
+const {UPPER,RED_TOP,terrace,steps,GATE,laneHeight,fieldDatum,roadRise,wonRise,gateRise,gatePaving,rearWalkY,boundary,capY,vergeY,bayZ,turn,straight,wells,wallEnd,wallSegments,podium,redFace,walk,plaza,cafeteria,fascia,lot,travel,laneWidth,laneEdge,parallelBays,crossing}=await import('./src/levels.js')
 const boxes=scene.children.filter(obj=>obj.isInstancedMesh&&obj.geometry instanceof T.BoxGeometry)
 scene.updateMatrixWorld(true)
 const checkHeight=(x,z,expected,from=4.4)=>{
@@ -53,18 +53,31 @@ for(const z of [-30,-24.8,-13.5,terrace.north-.03,terrace.north+.03,-7.6,-2,6,14
  faceAt(z,3.99,fascia)
  faceAt(z,UPPER+1.065,terrace.east-.15+.0345)
 }
-// Each former front post must have a clear opening to its recessed support.
+// Each former post line must be clear to the back wall or the recessed door.
+assert.ok(Math.abs(cafeteria.z-(plaza.north+plaza.south)/2)<1e-6)
+assert.equal(cafeteria.x,plaza.east-plaza.bayDepth)
+assert.ok(cafeteria.walk>1.4 && cafeteria.walk<plaza.bayDepth-2.86-2.18)
+assert.ok(html.includes('급식소'))
 for(let i=0;i<5;i++){
  const z=-12.11-5.26*i
- faceAt(z,2,plaza.east-5.1+.57/2)
+ if(i!==2)faceAt(z,2,cafeteria.x)
+ checkHeight(plaza.east-5.1,z,.058,2.9)
+ checkHeight(cafeteria.x+1,z,.067,2.9)
  checkHeight(plaza.east-.5,z,.058,2.9) // exposed white stripe below the beam
 }
+// Check both leaves, the glazed side panels and the unobstructed central approach.
+for(const dz of [-1.35,-.5,0,.5,1.35]){
+ const z=cafeteria.z+dz
+ faceAt(z,2,cafeteria.x-cafeteria.recess+(dz===0?.098:0))
+ checkHeight(cafeteria.x+.85,z,.067,2.9)
+}
+faceAt(cafeteria.z,2.62,cafeteria.x+.096)
 for(const x of [-5.07,-4,-2.05,.82]){
  for(const z of [-15.12,-12.935,-12.925,-12.14,-11.41,-11.38,-11.37,-10.8]){
   checkHeight(x,z,.02+.06*Math.max(0,Math.min(1,(z+12.93)/(terrace.north+12.93))),5.5)
  }
 }
-console.log('OK • 앞마당부터 옹벽까지 동일한 전면, 일자 난간, 주차장 입구 개방과 안쪽 기둥 5개, 주차선 및 차도 연결')
+console.log('OK • 앞마당부터 옹벽까지 동일한 전면, 일자 난간, 기둥 없는 주차장과 뒤편 중앙 급식소 출입구, 주차선 및 차도 연결')
 const span=walk.east-walk.west,mid=(walk.east+walk.west)/2
 assert.ok(span>=3.5-1e-8)
 for(let j=0;j<5;j++){

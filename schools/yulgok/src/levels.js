@@ -6,6 +6,11 @@ export const terrace = {west:-48.12, east:-5.2, north:-11.375, south:52.04}
 // Shared edge along the driveway. The open parking bays sit fully under
 // the flag plaza, flush with the retaining wall and the stair-side railing.
 export const plaza={west:-22,north:-34.135,south:terrace.north,east:terrace.east,bayDepth:7.03}
+// The cafeteria is reached along a clear walk behind the parked cars.
+export const cafeteria={
+ x:plaza.east-plaza.bayDepth, z:(plaza.north+plaza.south)/2,
+ width:3.24, recess:.38, walk:1.65
+}
 export const fascia=terrace.east+.027
 
 // Scale from the supplied aerial: five central bays span about 145 px,

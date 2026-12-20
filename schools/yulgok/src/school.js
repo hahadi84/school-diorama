@@ -1,5 +1,5 @@
 import {T,v,Model,pi,cos,sin,tau,material,texture,caption,ink,solid,plain,brick,snowy,windows,mats,trim,black,green,steel,white,rand,random,pick,tint,r,clamp,disk,cube} from './model.js'
-import {UPPER, RED_TOP, redFace, plaza, fascia} from './levels.js'
+import {UPPER, RED_TOP, redFace, plaza, cafeteria, fascia} from './levels.js'
 const red=0xe23b24,lemon=0xffc331,rose=0xf1ad9b,clay=0xe9a393,light=0xffdfcc,plinth=0xb9a695,edge=0xf7f4e8,roof1=snowy(0x717677),roof2=snowy(0x699f86),roof3=snowy(0xc0c7c4),blueRoof=snowy(0x468cbb),seam=snowy(0x939897)
 const steelBlue=0x506170
 const windowMats=Array.from({length:6},(_,j)=>{
@@ -108,6 +108,40 @@ function flags(m,x,y,z){
   mesh.rotateY(.32)
  }
 }
+function cafeteriaEntrance(m){
+ const {x,z,width,recess,walk}=cafeteria
+ const depth=x-plaza.west, length=plaza.south-plaza.north, side=(length-width)/2
+ // The rear wall is split around a shallow recess. Local +Z faces the driveway.
+ m.local(x,0,z,pi/2,()=>{
+  for(const k of [-1,1]){
+   const u=k*(width+side)/2
+   m.box(u,0,-depth/2,side,3.61,depth,0xddd9c9)
+   m.box(u,.05,.016,side,.78,.032,0x91aba6)
+   m.box(u,.83,.022,side,.056,.044,0xe7e2d5)
+   m.box(u,.04,.026,side,.135,.052,0x627574)
+  }
+  m.box(0,2.33,-depth/2,width,1.28,depth,trim)
+  m.box(0,0,-(depth+recess)/2,width,2.33,depth-recess,0x213c44)
+  m.box(0,.031,(walk-recess)/2,length,.036,walk+recess,0xbcbbaf)
+  m.box(0,.067,.31,2.14,.012,.60,0x546365,0,plain)
+  m.box(0,.067,-.14,width,.012,.28,steel)
+  // Fixed side panes and paired glass doors with silver rails and pull handles.
+  const frame=0xc6d1cf, front=-recess+.045
+  for(const k of [-1,1]){
+   for(const [u,span] of [[.545,1.01],[1.345,.43]]){
+    m.plate(k*u,1.196,front,span,2.16,windowMats[1])
+    m.box(k*u,1.19,front+.009,span,.075,.014,0xffdb75,0,plain)
+   }
+   for(const u of [.025,1.09,1.58])m.box(k*u,.067,front+.014,.07,2.263,.078,frame)
+   m.box(k*.545,.08,front+.021,1.035,.185,.055,steel)
+   m.cyl(k*.152,.77,front+.13,.027,.65,edge)
+   for(const y of [.81,1.35])m.box(k*.152,y,front+.08,.043,.042,.105,frame)
+  }
+  for(const y of [.078,2.247])m.box(0,y,front+.02,width,.08,.075,frame)
+  m.box(0,2.36,.048,2.13,.49,.096,0x22554e)
+  m.plate(0,2.605,.101,1.66,.455,caption('급식소','#fffeee','',3.65))
+ })
+}
 export function school(m){
  // Northern classroom wing and the separate green rooftop stair volumes
  const H=block(m,4.5,-41,51,13,5,11,12,roof1,rose)
@@ -171,13 +205,12 @@ export function school(m){
  const {west,east,north,south,bayDepth}=plaza
  const x=(west+east)/2,z=(north+south)/2,w=east-west,d=south-north
  const bayX=east-bayDepth/2
- m.box(west+(w-bayDepth)/2,0,z,w-bayDepth,3.61,d,0x555657)
+ cafeteriaEntrance(m)
  m.box(bayX,0,z,bayDepth,.031,d,0x55565a)
  for(let i=0;i<5;i++){
   const line=-12.11-i*5.26
-  m.box(east-5.1,0,line,.57,3.6,.61,trim)
   m.box(bayX,3.05,line,bayDepth,.56,.61,trim)
-  m.box(bayX,.042,line,bayDepth-.7,.016,.08,white,0,plain)
+  m.box(bayX+(cafeteria.walk-.35)/2,.042,line,bayDepth-cafeteria.walk-.35,.016,.08,white,0,plain)
  }
  m.box(bayX,0,south-.19,bayDepth,3.61,.38,0xcfc9b9)
  m.box(x,3.59,z,w,.46,d,0xf2d197)
